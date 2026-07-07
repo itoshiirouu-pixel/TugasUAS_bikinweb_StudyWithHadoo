@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arena Belajar — StudyWithHadoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root{
+    --purple-200:#AFA9EC; --purple-400:#7F77DD; --purple-600:#534AB7; --purple-800:#3C3489;
+    --gray-900:#0d0d0f; --gray-800:#111115; --gray-700:#1a1a1f; --gray-600:#2a2a2e;
+    --gray-500:#3a3a3f; --gray-300:#5f5e5a; --gray-200:#888780; --gray-100:#b4b2a9; --gray-50:#e8e6e0;
+    --bright:#f0ede8;
+    --clue:#ef9f27;
+    --good:#5dcaa5;
+  }
+  html,body{height:100%;}
+  body{
+    font-family:'Space Grotesk', sans-serif;
+    background:var(--gray-900);
+    color:var(--gray-50);
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+  }
+  /* SIDEBAR */
+  .sidebar{
+    width:270px;
+    background:var(--gray-800);
+    border-right:0.5px solid var(--gray-600);
+    display:flex;
+    flex-direction:column;
+    padding:20px 16px;
+    flex-shrink:0;
+  }
+  .brand-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .logo{font-size:17px; font-weight:700; letter-spacing:-0.3px;}
+  .logo span{color:var(--purple-400);}
+  .home-btn{
+    color:var(--gray-200); text-decoration:none; font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+    width:28px; height:28px; border-radius:8px;
+  }
+  .home-btn:hover{background:var(--gray-700); color:var(--purple-200);}
+
+  .iq-badge{
+    display:flex; align-items:center; gap:8px;
+    background:var(--gray-700); border:0.5px solid var(--purple-800);
+    border-radius:10px; padding:9px 12px; margin-bottom:16px;
+    font-size:12.5px; color:var(--purple-200);
+  }
+  .iq-badge i{color:var(--purple-400); font-size:16px;}
+  .iq-badge b{color:var(--bright);}
+
+  .new-convo{
+    background:var(--purple-600); border:none; color:var(--gray-50);
+    padding:11px 12px; border-radius:9px; font-size:14px; font-weight:500;
+    cursor:pointer; margin-bottom:18px; text-align:left; font-family:inherit;
+    display:flex; align-items:center; gap:8px;
+    transition:background 0.2s;
+  }
+  .new-convo:hover{background:var(--purple-400);}
+
+  .section-label{
+    font-size:11px; letter-spacing:1.5px; color:var(--gray-300);
+    margin:10px 4px 8px; text-transform:uppercase;
+  }
+  .subject-btn{
+    display:flex; align-items:center; gap:10px; width:100%;
+    background:transparent; border:none; color:var(--gray-50);
+    padding:9px 10px; border-radius:9px; font-size:14px; cursor:pointer;
+    text-align:left; font-family:inherit; transition:background 0.15s;
+  }
+  .subject-btn i{color:var(--purple-400); font-size:16px; width:18px;}
+  .subject-btn:hover{background:var(--gray-700);}
+  .subject-btn.active{background:var(--gray-700); box-shadow:inset 2px 0 0 var(--purple-400);}
+
+  .history-list{flex:1; overflow-y:auto; margin-top:4px;}
+  .history-item{
+    padding:8px 10px; border-radius:8px; font-size:12.5px; color:var(--gray-300);
+    cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .history-item:hover{background:var(--gray-700); color:var(--gray-50);}
+  .history-empty{color:var(--gray-500); font-size:12.5px; padding:4px 10px;}
+
+  .status-box{
+    border:0.5px solid var(--gray-600); border-radius:9px; padding:10px 12px;
+    font-size:11.5px; color:var(--gray-300); margin-top:10px; display:flex;
+    align-items:center; gap:7px;
+  }
+  .status-dot{width:7px; height:7px; border-radius:50%; background:var(--good); flex-shrink:0;}
+  .status-dot.offline{background:var(--clue);}
+  .clue-count{font-size:11px; color:var(--gray-400); margin-top:6px; padding:0 2px;}
+
+  /* MAIN */
+  .main{flex:1; display:flex; flex-direction:column; min-width:0;}
+  .chat-window{
+    flex:1; overflow-y:auto; padding:30px 12% 10px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .msg-row{display:flex; flex-direction:column; max-width:70%;}
+  .msg-row.user{align-self:flex-end; align-items:flex-end;}
+  .msg-row.bot{align-self:flex-start; align-items:flex-start;}
+  .msg-label{
+    font-size:10px; letter-spacing:1px; color:var(--gray-400);
+    margin-bottom:5px; text-transform:uppercase; font-weight:700;
+  }
+  .bubble{
+    padding:13px 16px; border-radius:12px; font-size:14.5px;
+    line-height:1.6; white-space:pre-wrap;
+  }
+  .user .bubble{background:var(--gray-700); border:0.5px solid var(--gray-600); color:var(--gray-100);}
+  .bot .bubble{background:#1a1a2e; border:0.5px solid var(--purple-800); color:var(--purple-200);}
+  .bubble.clue{border-color:var(--clue); background:#241a0e;}
+  .bubble b{color:var(--bright);}
+  .typing{display:flex; gap:4px; padding:4px 0;}
+  .typing span{width:6px; height:6px; border-radius:50%; background:var(--purple-400); animation:blink 1.4s infinite;}
+  .typing span:nth-child(2){animation-delay:.2s;}
+  .typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,80%,100%{opacity:.2} 40%{opacity:1}}
+
+  .quick-topics{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; max-width:75%;}
+  .topic-chip{
+    background:var(--gray-700); border:0.5px solid var(--gray-600); color:var(--gray-50);
+    padding:7px 13px; border-radius:999px; font-size:13px; cursor:pointer; font-family:inherit;
+    transition:all 0.15s;
+  }
+  .topic-chip:hover{border-color:var(--purple-400); color:var(--purple-200);}
+
+  .composer{padding:14px 12% 20px; border-top:0.5px solid var(--gray-600); background:var(--gray-900);}
+  .clue-btn-row{margin-bottom:10px; display:flex; gap:8px; align-items:center;}
+  .clue-btn{
+    background:transparent; border:0.5px solid var(--clue); color:var(--clue);
+    padding:7px 14px; border-radius:999px; font-size:13px; cursor:pointer; font-family:inherit;
+    display:flex; align-items:center; gap:6px;
+  }
+  .clue-btn:hover{background:rgba(239,159,39,.12);}
+  .clue-btn:disabled{opacity:.4; cursor:not-allowed;}
+  .clue-remaining{font-size:11.5px; color:var(--gray-400);}
+
+  .input-row{
+    display:flex; align-items:center; gap:10px; background:var(--gray-800);
+    border:0.5px solid var(--gray-600); border-radius:11px; padding:6px 6px 6px 16px;
+  }
+  .input-row input{
+    flex:1; background:transparent; border:none; outline:none; color:var(--gray-50);
+    font-size:14.5px; padding:11px 0; font-family:inherit;
+  }
+  .input-row input::placeholder{color:var(--gray-400);}
+  .send-btn{
+    background:var(--purple-600); border:none; width:38px; height:38px; border-radius:8px;
+    color:#fff; font-size:16px; cursor:pointer; flex-shrink:0; transition:background 0.2s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .send-btn:hover{background:var(--purple-400);}
+  .footnote{text-align:center; font-size:11.5px; color:var(--gray-400); margin-top:10px;}
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--gray-600); border-radius:8px;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand-row">
+    <div class="logo">Study<span>Hadoo</span></div>
+    <a class="home-btn" href="studywithhadoo.html" title="Kembali ke beranda"><i class="ti ti-arrow-left"></i></a>
+  </div>
+
+  <div class="iq-badge" id="iqBadge">
+    <i class="ti ti-brain"></i>
+    <span id="iqBadgeText">Belum ada profil IQ — <a href="iqtest.html" style="color:var(--purple-400)">tes dulu yuk</a></span>
+  </div>
+
+  <button class="new-convo" id="newConvoBtn"><i class="ti ti-plus"></i> Percakapan Baru</button>
+
+  <div class="section-label">Mulai Cepat</div>
+  <button class="subject-btn" data-subject="matematika"><i class="ti ti-math-function"></i> Matematika</button>
+  <button class="subject-btn" data-subject="fisika"><i class="ti ti-atom-2"></i> Fisika</button>
+  <button class="subject-btn" data-subject="biologi"><i class="ti ti-dna"></i> Biologi</button>
+  <button class="subject-btn" data-subject="bahasa"><i class="ti ti-book"></i> Bahasa & Sastra</button>
+  <button class="subject-btn" data-subject="sejarah"><i class="ti ti-hourglass"></i> Sejarah</button>
+  <button class="subject-btn" data-subject="pemrograman"><i class="ti ti-code"></i> Pemrograman</button>
+
+  <div class="section-label">Riwayat</div>
+  <div class="history-list" id="historyList">
+    <div class="history-empty">Belum ada percakapan tersimpan.</div>
+  </div>
+
+  <div class="status-box" id="statusBox">
+    <div class="status-dot offline" id="statusDot"></div>
+    <span id="statusText">Memeriksa koneksi ke Hadoo AI...</span>
+  </div>
+  <div class="clue-count" id="clueCountTotal">🧠 IQ Score Arena: 0 &nbsp;·&nbsp; Clue terpakai: 0</div>
+</div>
+
+<div class="main">
+  <div class="chat-window" id="chatWindow"></div>
+
+  <div class="composer">
+    <div class="clue-btn-row">
+      <button class="clue-btn" id="clueBtn"><i class="ti ti-key"></i> Minta Clue</button>
+      <span class="clue-remaining" id="clueRemaining"></span>
+    </div>
+    <div class="input-row">
+      <input type="text" id="userInput" placeholder="Tulis soal atau jawabanmu di sini...">
+      <button class="send-btn" id="sendBtn"><i class="ti ti-send-2"></i></button>
+    </div>
+    <div class="footnote">Hadoo memandu lewat pertanyaan, bukan memberi jawaban instan. Maksimal 2 clue per soal.</div>
+  </div>
+</div>
+
+<script>
+/* ======================================================================
+   BASIS MATERI — StudyHadoo (dipakai sebagai fallback offline & konteks AI)
+   ====================================================================== */
+const KB = {
+  matematika: { label:"Matematika", icon:"ti-math-function",
+    intro:"Matematika itu asyik kalau kita pahami konsepnya, bukan cuma hafal rumus. Topik apa yang mau kamu pelajari?",
+    topics:[
+      { id:"aljabar", nama:"Aljabar & Persamaan Linear", keywords:["aljabar","persamaan linear","spldv","pltv","variabel"],
+        materi:"Persamaan linear satu variabel berbentuk ax + b = c, diselesaikan dengan mengisolasi x (pindah ruas berarti ganti tanda). SPLDV diselesaikan dengan substitusi, eliminasi, atau gabungan keduanya.",
+        soal:"Sebuah toko menjual 2 pensil dan 3 buku seharga Rp26.000, sedangkan 4 pensil dan 1 buku seharga Rp22.000. Berapa harga satu pensil dan satu buku?",
+        clues:["Ubah dulu jadi dua persamaan: 2p + 3b = 26000 dan 4p + b = 22000.","Kalikan persamaan kedua dengan 3 supaya koefisien b sama, lalu eliminasi b untuk cari p, baru substitusi balik."],
+        jawaban:"Harga satu pensil Rp5.000 dan satu buku Rp2.000." },
+      { id:"kuadrat", nama:"Fungsi & Persamaan Kuadrat", keywords:["kuadrat","fungsi kuadrat","parabola","diskriminan"],
+        materi:"Persamaan kuadrat ax² + bx + c = 0 diselesaikan lewat pemfaktoran, melengkapkan kuadrat sempurna, atau rumus abc. Diskriminan D=b²-4ac menentukan jenis akar.",
+        soal:"Tentukan akar-akar dari persamaan x² - 5x + 6 = 0.",
+        clues:["Cari dua bilangan yang jika dikalikan hasilnya 6 dan jika dijumlah hasilnya -5 (kandidatnya -2 dan -3).","Bentuk pemfaktorannya (x-2)(x-3)=0."],
+        jawaban:"x = 2 atau x = 3." },
+      { id:"trigonometri", nama:"Trigonometri Dasar", keywords:["trigonometri","sinus","cosinus","tangen","sin","cos","tan"],
+        materi:"Pada segitiga siku-siku: sin=depan/miring, cos=samping/miring, tan=depan/samping. Hafalkan nilai sudut istimewa 0°,30°,45°,60°,90°.",
+        soal:"Sebuah tangga bersandar pada dinding membentuk sudut 60° dengan lantai. Jika panjang tangga 4 meter, berapa tinggi tangga menyentuh dinding?",
+        clues:["Yang diketahui sisi miring & sudut, yang dicari sisi depan → gunakan sin(sudut) = depan/miring.","sin(60°) = √3/2, jadi tinggi = 4 × (√3/2)."],
+        jawaban:"Tinggi tangga menyentuh dinding adalah 2√3 meter (≈3,46 m)." },
+      { id:"barisan", nama:"Barisan & Deret", keywords:["barisan","deret","aritmatika","geometri"],
+        materi:"Barisan aritmatika: Un = a + (n-1)b (beda tetap). Barisan geometri: Un = a·r^(n-1) (rasio tetap).",
+        soal:"Diketahui barisan aritmatika: 3, 7, 11, 15, ... Tentukan suku ke-10.",
+        clues:["Tentukan a (suku pertama) dan b (beda) dari barisan: a=3, b=4.","Gunakan Un = a + (n-1)b dengan n=10 → U10 = 3 + 9×4."],
+        jawaban:"Suku ke-10 adalah 39." },
+      { id:"peluang", nama:"Peluang", keywords:["peluang","probabilitas","kombinasi","permutasi"],
+        materi:"Peluang kejadian A: P(A) = n(A)/n(S), dengan n(A) banyak kejadian diinginkan, n(S) banyak seluruh kemungkinan.",
+        soal:"Sebuah dadu dilempar sekali. Berapa peluang munculnya mata dadu genap?",
+        clues:["Ruang sampel dadu ada 6 kemungkinan (1-6). Mata genap: 2,4,6.","P(genap) = 3/6."],
+        jawaban:"Peluangnya adalah 1/2 (0,5)." },
+      { id:"statistika", nama:"Statistika Dasar", keywords:["statistika","rata-rata","mean","median","modus"],
+        materi:"Mean = jumlah data ÷ banyak data. Median = nilai tengah data terurut. Modus = data yang paling sering muncul.",
+        soal:"Data nilai ujian: 7, 8, 6, 9, 8, 7, 8. Tentukan mean, median, dan modusnya.",
+        clues:["Urutkan datanya dulu: 6,7,7,8,8,8,9 — median adalah nilai tengah.","Mean = total ÷ 7 data. Modus = angka paling sering muncul (perhatikan angka 8)."],
+        jawaban:"Mean ≈ 7,57. Median = 8. Modus = 8." }
+    ]
+  },
+  fisika: { label:"Fisika", icon:"ti-atom-2",
+    intro:"Fisika adalah cara kita memahami alam lewat logika dan rumus. Mau mulai dari topik mana?",
+    topics:[
+      { id:"gerak", nama:"Gerak Lurus (GLB & GLBB)", keywords:["gerak lurus","glb","glbb","kecepatan","percepatan"],
+        materi:"GLB: kecepatan tetap, s=v×t. GLBB: ada percepatan tetap, v=v0+at, s=v0t+½at².",
+        soal:"Sebuah mobil bergerak dari keadaan diam dengan percepatan tetap 2 m/s². Berapa kecepatannya setelah 5 detik?",
+        clues:["Mobil mulai diam → v0=0. Gunakan v = v0 + at.","Masukkan a=2 m/s² dan t=5s."],
+        jawaban:"Kecepatan mobil setelah 5 detik adalah 10 m/s." },
+      { id:"newton", nama:"Hukum Newton", keywords:["hukum newton","newton","gaya","f=ma"],
+        materi:"Hukum I: benda diam/GLB jika resultan gaya=0. Hukum II: F=m×a. Hukum III: aksi-reaksi sama besar berlawanan arah.",
+        soal:"Sebuah benda bermassa 4 kg didorong dengan gaya 20 N. Berapa percepatan yang dialami benda tersebut?",
+        clues:["Gunakan F = m × a, ubah jadi a = F/m.","Masukkan F=20N dan m=4kg."],
+        jawaban:"Percepatan benda adalah 5 m/s²." },
+      { id:"usaha", nama:"Usaha & Energi", keywords:["usaha","energi","energi kinetik","energi potensial"],
+        materi:"W = F×s. Energi kinetik Ek=½mv². Energi potensial Ep=mgh. Energi mekanik total kekal tanpa gaya luar non-konservatif.",
+        soal:"Sebuah benda bermassa 2 kg berada di ketinggian 5 m. Berapa energi potensialnya? (g=10 m/s²)",
+        clues:["Gunakan Ep = m × g × h.","Masukkan m=2, g=10, h=5 lalu kalikan."],
+        jawaban:"Energi potensialnya adalah 100 Joule." },
+      { id:"listrik", nama:"Listrik Dinamis", keywords:["listrik","arus","tegangan","hambatan","ohm"],
+        materi:"Hukum Ohm: V=I×R. Rangkaian seri: hambatan dijumlah. Rangkaian paralel: kebalikan hambatan total = jumlah kebalikan tiap hambatan.",
+        soal:"Sebuah resistor memiliki hambatan 10 ohm dialiri arus 2 ampere. Berapa tegangan pada resistor tersebut?",
+        clues:["Gunakan V = I × R.","Masukkan I=2A dan R=10 ohm lalu kalikan."],
+        jawaban:"Tegangannya adalah 20 volt." },
+      { id:"gelombang", nama:"Gelombang", keywords:["gelombang","frekuensi","panjang gelombang","periode"],
+        materi:"v = λ×f. T = 1/f. Gelombang mekanik butuh medium, elektromagnetik tidak.",
+        soal:"Sebuah gelombang punya panjang gelombang 2 m dan frekuensi 50 Hz. Berapa cepat rambatnya?",
+        clues:["Gunakan v = λ × f.","Masukkan λ=2m dan f=50Hz lalu kalikan."],
+        jawaban:"Cepat rambat gelombang adalah 100 m/s." },
+      { id:"kalor", nama:"Suhu & Kalor", keywords:["suhu","kalor","kalori","celsius","kalor jenis"],
+        materi:"Q = m×c×ΔT. Kalor juga berperan saat perubahan wujud zat (kalor laten).",
+        soal:"Berapa kalor yang dibutuhkan untuk memanaskan air bermassa 2 kg dari 20°C menjadi 40°C? (c air = 4200 J/kg°C)",
+        clues:["ΔT = 40-20 = 20°C. Gunakan Q = m × c × ΔT.","Masukkan m=2, c=4200, ΔT=20 lalu kalikan semua."],
+        jawaban:"Kalor yang dibutuhkan adalah 168.000 Joule (168 kJ)." }
+    ]
+  },
+  biologi: { label:"Biologi", icon:"ti-dna",
+    intro:"Biologi mempelajari kehidupan dari yang paling kecil (sel) sampai ekosistem raksasa. Mau bahas topik apa?",
+    topics:[
+      { id:"sel", nama:"Struktur & Fungsi Sel", keywords:["sel","organel","membran sel","nukleus","mitokondria"],
+        materi:"Sel terdiri dari membran sel, sitoplasma, nukleus (pengatur aktivitas sel), dan organel seperti mitokondria (penghasil ATP) dan ribosom (sintesis protein).",
+        soal:"Organel apa yang berfungsi sebagai 'pembangkit energi' sel dan mengapa disebut demikian?",
+        clues:["Organel ini menghasilkan ATP lewat respirasi sel, punya membran ganda.","Namanya dari 'mito' (benang) + 'chondrion' (butiran)."],
+        jawaban:"Mitokondria, karena menghasilkan energi (ATP) melalui respirasi seluler." },
+      { id:"fotosintesis", nama:"Fotosintesis", keywords:["fotosintesis","klorofil","tumbuhan hijau"],
+        materi:"Fotosintesis mengubah cahaya, H2O, dan CO2 menjadi glukosa dan O2 dibantu klorofil di kloroplas: 6CO2+6H2O+cahaya → C6H12O6+6O2.",
+        soal:"Mengapa daun tumbuhan berwarna hijau dan apa perannya dalam fotosintesis?",
+        clues:["Warna hijau dari pigmen di kloroplas yang menyerap cahaya merah & biru, memantulkan hijau.","Nama pigmen ini klorofil, berperan menangkap energi cahaya."],
+        jawaban:"Daun hijau karena mengandung klorofil, pigmen yang menyerap energi cahaya untuk fotosintesis." },
+      { id:"pencernaan", nama:"Sistem Pencernaan", keywords:["pencernaan","lambung","usus","enzim pencernaan"],
+        materi:"Sistem pencernaan: mulut→kerongkongan→lambung→usus halus→usus besar→anus. Penyerapan nutrisi utama di usus halus.",
+        soal:"Di bagian mana penyerapan sari-sari makanan paling banyak terjadi, dan mengapa?",
+        clues:["Bagian ini punya lipatan bernama vili yang memperluas permukaan, terletak setelah lambung.","Bagian ini bernama usus halus."],
+        jawaban:"Usus halus, karena memiliki jonjot usus (vili) yang memperluas permukaan penyerapan." },
+      { id:"genetika", nama:"Genetika (Hukum Mendel)", keywords:["genetika","mendel","persilangan","dominan","resesif"],
+        materi:"Sifat dominan (huruf besar) muncul jika bertemu resesif. Persilangan Aa×Aa → 1 AA:2 Aa:1 aa (rasio fenotipe 3 dominan:1 resesif).",
+        soal:"Jika tanaman berbunga merah (Mm, dominan) disilangkan dengan sesamanya (Mm × Mm), berapa persen kemungkinan keturunannya berbunga putih (resesif)?",
+        clues:["Buat papan Punnett Mm×Mm → hasil 1 MM:2 Mm:1 mm.","Bunga putih hanya di genotipe mm, yaitu 1 dari 4 kemungkinan."],
+        jawaban:"25% (1 dari 4) keturunannya berbunga putih (mm)." },
+      { id:"ekosistem", nama:"Ekosistem", keywords:["ekosistem","rantai makanan","produsen","konsumen","dekomposer"],
+        materi:"Produsen menghasilkan makanan, konsumen memakan produsen/konsumen lain, dekomposer menguraikan sisa organisme mati.",
+        soal:"Dalam rantai makanan: rumput → belalang → katak → ular → elang, apa peran katak?",
+        clues:["Katak memakan belalang (konsumen tingkat I), jadi katak bukan produsen maupun konsumen tingkat I.","Katak berada di posisi ketiga rantai makanan."],
+        jawaban:"Katak berperan sebagai konsumen tingkat II (memakan konsumen tingkat I)." },
+      { id:"peredaran-darah", nama:"Sistem Peredaran Darah", keywords:["peredaran darah","jantung","pembuluh darah","sirkulasi"],
+        materi:"Jantung punya 4 ruang. Peredaran darah kecil: jantung↔paru-paru. Peredaran darah besar: jantung↔seluruh tubuh.",
+        soal:"Apa perbedaan utama antara peredaran darah kecil dan peredaran darah besar?",
+        clues:["Peredaran darah kecil melibatkan organ pernapasan (paru-paru).","Peredaran darah besar melibatkan seluruh tubuh, fokus pada tujuan aliran darahnya."],
+        jawaban:"Peredaran kecil: jantung→paru-paru→jantung (pertukaran gas). Peredaran besar: jantung→seluruh tubuh→jantung (distribusi oksigen & nutrisi)." }
+    ]
+  },
+  bahasa: { label:"Bahasa & Sastra", icon:"ti-book",
+    intro:"Bahasa Indonesia itu soal ketepatan dan rasa. Mau belajar teks, puisi, atau kaidah kebahasaan?",
+    topics:[
+      { id:"eksposisi", nama:"Teks Eksposisi", keywords:["eksposisi","teks eksposisi"],
+        materi:"Teks eksposisi menjelaskan topik secara objektif berdasarkan fakta. Struktur: tesis, argumentasi, penegasan ulang.",
+        soal:"Sebutkan tiga struktur utama teks eksposisi dan jelaskan singkat fungsinya!",
+        clues:["Struktur pertama berisi pendapat/gagasan utama penulis.","Struktur kedua berisi alasan pendukung; struktur ketiga menegaskan kembali pendapat awal."],
+        jawaban:"Tesis (pernyataan pendapat), argumentasi (alasan pendukung), dan penegasan ulang (simpulan)." },
+      { id:"puisi", nama:"Puisi (Unsur Intrinsik)", keywords:["puisi","unsur intrinsik puisi","rima","diksi"],
+        materi:"Unsur intrinsik puisi: tema, diksi, rima, majas, imaji, amanat.",
+        soal:"Apa perbedaan antara diksi dan rima dalam sebuah puisi?",
+        clues:["Salah satunya soal pemilihan kata, satu lagi soal persamaan bunyi di akhir baris.","Diksi=pilihan kata, rima=persamaan bunyi."],
+        jawaban:"Diksi adalah pemilihan kata yang tepat dan bermakna, rima adalah persamaan bunyi yang menciptakan musikalitas." },
+      { id:"majas", nama:"Majas (Gaya Bahasa)", keywords:["majas","metafora","personifikasi","hiperbola","simile"],
+        materi:"Metafora (perbandingan langsung), personifikasi (benda mati seolah hidup), hiperbola (melebih-lebihkan), simile (perbandingan dengan 'seperti/bagai').",
+        soal:"Kalimat 'Daun-daun menari ditiup angin' menggunakan majas apa? Jelaskan alasannya!",
+        clues:["Kata 'menari' biasanya dilakukan oleh makhluk hidup, bukan benda mati.","Majas yang memberi sifat manusia pada benda mati disebut personifikasi."],
+        jawaban:"Majas personifikasi, karena benda mati (daun) digambarkan melakukan tindakan manusia (menari)." },
+      { id:"kalimat-efektif", nama:"Kalimat Efektif", keywords:["kalimat efektif","efektif"],
+        materi:"Kalimat efektif jelas, tidak berbelit, hemat kata, subjek-predikat jelas, dan logis.",
+        soal:"Perbaiki kalimat berikut agar menjadi lebih efektif: 'Banyak siswa-siswa yang mengikuti lomba tersebut'.",
+        clues:["Kata 'banyak' dan pengulangan 'siswa-siswa' sama-sama menunjukkan makna jamak — itu pemborosan kata.","Cukup gunakan salah satu saja: 'banyak siswa' ATAU 'siswa-siswa'."],
+        jawaban:"'Banyak siswa yang mengikuti lomba tersebut' — atau — 'Siswa-siswa mengikuti lomba tersebut'." },
+      { id:"argumentasi", nama:"Teks Argumentasi", keywords:["argumentasi","teks argumentasi"],
+        materi:"Teks argumentasi meyakinkan pembaca dengan pendapat disertai bukti kuat, berbeda dari eksposisi yang hanya memaparkan.",
+        soal:"Apa perbedaan utama antara teks eksposisi dan teks argumentasi?",
+        clues:["Keduanya berisi pendapat berdukung fakta, tapi tujuannya beda ke pembaca.","Eksposisi memaparkan/menjelaskan, argumentasi meyakinkan pembaca untuk setuju."],
+        jawaban:"Eksposisi bertujuan memaparkan informasi objektif, argumentasi bertujuan meyakinkan pembaca agar sependapat." },
+      { id:"cerpen", nama:"Cerpen (Unsur Intrinsik)", keywords:["cerpen","unsur intrinsik cerpen","alur","penokohan","latar"],
+        materi:"Unsur intrinsik cerpen: tema, alur, penokohan, latar, sudut pandang, amanat.",
+        soal:"Apa yang dimaksud dengan 'alur' dalam cerpen, dan sebutkan salah satu jenisnya!",
+        clues:["Alur berkaitan dengan urutan kejadian dalam cerita — ada yang runtut, ada yang mundur (flashback).","Jenis-jenis alur: maju, mundur, campuran."],
+        jawaban:"Alur adalah rangkaian peristiwa yang membentuk jalan cerita. Jenisnya bisa maju, mundur (flashback), atau campuran." }
+    ]
+  },
+  sejarah: { label:"Sejarah", icon:"ti-hourglass",
+    intro:"Sejarah membantu kita memahami masa lalu untuk melangkah ke masa depan. Mau bahas periode apa?",
+    topics:[
+      { id:"hindu-buddha", nama:"Kerajaan Hindu-Buddha di Nusantara", keywords:["hindu buddha","kerajaan hindu","sriwijaya","majapahit","kutai"],
+        materi:"Kerajaan Hindu-Buddha berkembang sejak abad ke-4 M: Kutai, Tarumanegara, Sriwijaya (perdagangan & Buddha), hingga Majapahit (Sumpah Palapa Gajah Mada).",
+        soal:"Mengapa Sriwijaya bisa berkembang menjadi kerajaan maritim yang kuat?",
+        clues:["Perhatikan letak geografis Sriwijaya di Selat Malaka, jalur pelayaran internasional yang ramai.","Sriwijaya menguasai jalur perdagangan tersebut sehingga mendapat pemasukan besar."],
+        jawaban:"Karena letaknya strategis di Selat Malaka, jalur perdagangan internasional, sehingga Sriwijaya menguasai perdagangan dan pelayaran." },
+      { id:"kolonialisme", nama:"Kolonialisme & Imperialisme", keywords:["kolonialisme","imperialisme","voc","penjajahan"],
+        materi:"Kolonialisme Belanda dimulai lewat VOC (1602), berkembang jadi penguasaan wilayah. Tanam paksa (cultuurstelsel) menguntungkan Belanda secara ekonomi.",
+        soal:"Apa tujuan utama diterapkannya sistem tanam paksa (cultuurstelsel) oleh Belanda?",
+        clues:["Perhatikan kondisi keuangan Belanda yang rugi akibat perang di Eropa.","Tanam paksa mewajibkan rakyat menanam komoditas ekspor untuk dijual demi keuntungan Belanda."],
+        jawaban:"Untuk mengisi kas Belanda yang kosong, dengan memaksa rakyat menanam komoditas ekspor yang menguntungkan pemerintah kolonial." },
+      { id:"pergerakan-nasional", nama:"Pergerakan Nasional", keywords:["pergerakan nasional","budi utomo","sumpah pemuda"],
+        materi:"Ditandai berdirinya Budi Utomo (1908), Sarekat Islam, Indische Partij, puncaknya Sumpah Pemuda (1928): satu tanah air, bangsa, bahasa Indonesia.",
+        soal:"Mengapa berdirinya Budi Utomo pada 1908 dianggap sebagai awal kebangkitan nasional Indonesia?",
+        clues:["Sebelumnya perlawanan bersifat kedaerahan & pakai senjata; Budi Utomo mengubahnya jadi terorganisasi lewat pendidikan.","Perjuangan jadi bersifat nasional dan modern, bukan hanya perang fisik kedaerahan."],
+        jawaban:"Karena Budi Utomo adalah organisasi modern pertama yang memperjuangkan kepentingan bangsa secara nasional dan terorganisasi." },
+      { id:"proklamasi", nama:"Proklamasi Kemerdekaan", keywords:["proklamasi","17 agustus","kemerdekaan indonesia"],
+        materi:"Proklamasi dibacakan Soekarno-Hatta 17 Agustus 1945, setelah Rengasdengklok di mana golongan muda mendesak golongan tua segera proklamasi usai Jepang menyerah.",
+        soal:"Mengapa golongan muda mendesak Soekarno-Hatta untuk segera memproklamasikan kemerdekaan tanpa menunggu keputusan Jepang?",
+        clues:["Jepang menyerah ke Sekutu setelah bom atom; golongan muda khawatir Belanda kembali menguasai Indonesia jika menunggu.","Mereka ingin kemerdekaan murni hasil perjuangan sendiri, bukan 'hadiah' Jepang."],
+        jawaban:"Golongan muda ingin kemerdekaan diproklamasikan segera sebagai hasil perjuangan bangsa sendiri, mengantisipasi kekosongan kekuasaan." },
+      { id:"pd2", nama:"Perang Dunia II", keywords:["perang dunia 2","perang dunia ii","pd2","sekutu","poros"],
+        materi:"PD II (1939-1945): Sekutu vs Poros. Berakhir di Asia setelah Jepang menyerah usai bom atom Hiroshima & Nagasaki, berdampak langsung ke kemerdekaan Indonesia.",
+        soal:"Bagaimana kekalahan Jepang dalam Perang Dunia II berhubungan dengan kemerdekaan Indonesia?",
+        clues:["Jepang menduduki Indonesia sejak 1942; setelah menyerah terjadi kekosongan kekuasaan.","Golongan muda memanfaatkan kekosongan ini untuk mendesak proklamasi segera."],
+        jawaban:"Kekalahan Jepang menciptakan kekosongan kekuasaan yang dimanfaatkan untuk segera memproklamasikan kemerdekaan." },
+      { id:"orba-reformasi", nama:"Orde Baru & Reformasi", keywords:["orde baru","reformasi","soeharto","1998"],
+        materi:"Orde Baru (1966-1998, Soeharto) fokus stabilitas & pembangunan tapi otoriter & korup. Krisis moneter 1997-1998 memicu demonstrasi hingga Soeharto mundur.",
+        soal:"Apa faktor utama yang memicu jatuhnya pemerintahan Orde Baru pada 1998?",
+        clues:["Perhatikan kondisi ekonomi Indonesia menjelang 1997-1998 — rupiah anjlok, harga melonjak.","Kombinasi krisis ekonomi, KKN, dan tuntutan demokrasi memicu demonstrasi mahasiswa besar-besaran."],
+        jawaban:"Krisis moneter 1997-1998, KKN, dan tuntutan demokrasi memicu demonstrasi mahasiswa yang berujung mundurnya Soeharto." }
+    ]
+  },
+  pemrograman: { label:"Pemrograman", icon:"ti-code",
+    intro:"Belajar coding itu paling efektif sambil praktik. Mau mulai dari konsep dasar yang mana?",
+    topics:[
+      { id:"variabel", nama:"Variabel & Tipe Data", keywords:["variabel","tipe data","integer","string","boolean"],
+        materi:"Tipe data umum: integer, float, string, boolean. Contoh JS: let umur = 17; let nama = \"Budi\";",
+        soal:"Apa tipe data yang cocok untuk menyimpan status 'sudah lulus atau belum' dalam sebuah program?",
+        clues:["Status ini hanya punya dua kemungkinan nilai.","Tipe data dengan dua nilai (benar/salah) disebut boolean."],
+        jawaban:"Tipe data boolean, karena hanya memiliki dua kemungkinan nilai: true atau false." },
+      { id:"percabangan", nama:"Percabangan (if-else)", keywords:["if else","percabangan","kondisional"],
+        materi:"if (kondisi) { ... } else { ... }. Bisa dikombinasikan dengan else if untuk banyak kondisi.",
+        soal:"Buatlah logika (pseudocode) untuk menentukan apakah seorang siswa LULUS atau TIDAK LULUS berdasarkan nilai ujian, dengan batas kelulusan 60.",
+        clues:["Bandingkan nilai siswa dengan angka 60 pakai if (nilai >= 60).","Jangan lupa tambahkan else untuk kondisi sebaliknya."],
+        jawaban:"if (nilai >= 60) { cetak(\"LULUS\") } else { cetak(\"TIDAK LULUS\") }" },
+      { id:"perulangan", nama:"Perulangan (Loop)", keywords:["loop","perulangan","for","while"],
+        materi:"'for' cocok jika tahu jumlah pengulangan, 'while' cocok jika bergantung pada kondisi.",
+        soal:"Bagaimana cara menampilkan angka 1 sampai 5 menggunakan perulangan for? Coba tuliskan strukturnya.",
+        clues:["for punya 3 bagian: nilai awal, kondisi berhenti, langkah perubahan (i=1; i<=5; i++).","Strukturnya: for (let i=1; i<=5; i++) { cetak(i) }"],
+        jawaban:"for (let i = 1; i <= 5; i++) { console.log(i); } akan mencetak angka 1 sampai 5." },
+      { id:"array", nama:"Array / List", keywords:["array","list","kumpulan data"],
+        materi:"Array menyimpan banyak nilai dalam satu variabel, indeks dimulai dari 0.",
+        soal:"Jika ada array let hewan = [\"kucing\",\"anjing\",\"burung\"], apa nilai dari hewan[1]?",
+        clues:["Indeks array dimulai dari 0, bukan 1.","hewan[0]='kucing', jadi hewan[1] adalah elemen setelahnya, hewan[2]='burung'."],
+        jawaban:"hewan[1] bernilai \"anjing\"." },
+      { id:"fungsi", nama:"Fungsi", keywords:["fungsi","function"],
+        materi:"Fungsi adalah blok kode yang bisa dipanggil berulang, membantu kode lebih rapi. Contoh: function tambah(a,b){return a+b;}",
+        soal:"Buatlah fungsi sederhana bernama 'kali' yang menerima dua parameter dan mengembalikan hasil perkaliannya!",
+        clues:["Gunakan 'function kali(a, b) { ... }'.","Di dalamnya gunakan 'return a * b;'."],
+        jawaban:"function kali(a, b) { return a * b; }" },
+      { id:"oop", nama:"Konsep OOP Dasar", keywords:["oop","class","object","objek","pewarisan","inheritance"],
+        materi:"Class adalah blueprint objek, object adalah hasil dari class, inheritance mewariskan sifat class ke turunannya.",
+        soal:"Apa perbedaan antara 'class' dan 'object' dalam OOP?",
+        clues:["Satu adalah 'cetakan/blueprint', satu lagi 'hasil jadi' dari cetakan itu.","Contoh: class 'Mobil' menjelaskan atribut umum; object adalah instance nyatanya, misalnya mobilSaya = new Mobil()."],
+        jawaban:"Class adalah blueprint yang mendefinisikan atribut & perilaku, object adalah instance nyata dari class tersebut." }
+    ]
+  }
+};
+
+/* ====================== STATE ====================== */
+const MAX_CLUE = 2;
+let state = { subject:null, topic:null, clueIndex:0, clueUsedTotal:0, score:0 };
+let aiOnline = false;
+let aiHistory = []; // riwayat percakapan format Anthropic messages, untuk mode AI
+
+const chatWindow = document.getElementById("chatWindow");
+const userInput = document.getElementById("userInput");
+const historyList = document.getElementById("historyList");
+const statusDot = document.getElementById("statusDot");
+const statusText = document.getElementById("statusText");
+const iqBadgeText = document.getElementById("iqBadgeText");
+const clueBtn = document.getElementById("clueBtn");
+const clueRemaining = document.getElementById("clueRemaining");
+const clueCountTotal = document.getElementById("clueCountTotal");
+
+/* ====================== RENDER HELPERS ====================== */
+function addMessage(role, html, extraClass){
+  const row = document.createElement("div");
+  row.className = "msg-row " + role;
+  const label = document.createElement("div");
+  label.className = "msg-label";
+  label.textContent = role === "user" ? "Kamu" : "Hadoo";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble" + (extraClass ? " " + extraClass : "");
+  bubble.innerHTML = html;
+  row.appendChild(label);
+  row.appendChild(bubble);
+  chatWindow.appendChild(row);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+  return row;
+}
+
+function showTyping(){
+  const row = document.createElement("div");
+  row.className = "msg-row bot";
+  row.id = "typingRow";
+  row.innerHTML = `<div class="msg-label">Hadoo</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chatWindow.appendChild(row);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+function hideTyping(){
+  const row = document.getElementById("typingRow");
+  if(row) row.remove();
+}
+
+function addTopicChips(subjectKey){
+  const kb = KB[subjectKey];
+  const wrap = document.createElement("div");
+  wrap.className = "quick-topics";
+  kb.topics.forEach(t=>{
+    const chip = document.createElement("button");
+    chip.className = "topic-chip";
+    chip.textContent = t.nama;
+    chip.onclick = () => { selectTopic(subjectKey, t.id); };
+    wrap.appendChild(chip);
+  });
+  chatWindow.appendChild(wrap);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function updateClueUI(){
+  const used = state.topic ? state.clueIndex : 0;
+  const remaining = state.topic ? Math.max(0, MAX_CLUE - used) : MAX_CLUE;
+  clueRemaining.textContent = state.topic ? `${remaining} clue tersisa untuk soal ini` : "";
+  clueBtn.disabled = !!state.topic && remaining <= 0;
+  clueCountTotal.textContent = `🧠 IQ Score Arena: ${state.score} · Clue terpakai: ${state.clueUsedTotal}`;
+}
+
+function saveHistory(title){
+  let hist = JSON.parse(localStorage.getItem("hadoo_history") || "[]");
+  hist.unshift({title, date: new Date().toLocaleString("id-ID")});
+  hist = hist.slice(0, 15);
+  localStorage.setItem("hadoo_history", JSON.stringify(hist));
+  renderHistory();
+}
+function renderHistory(){
+  const hist = JSON.parse(localStorage.getItem("hadoo_history") || "[]");
+  historyList.innerHTML = "";
+  if(hist.length === 0){
+    historyList.innerHTML = '<div class="history-empty">Belum ada percakapan tersimpan.</div>';
+    return;
+  }
+  hist.forEach(h=>{
+    const item = document.createElement("div");
+    item.className = "history-item";
+    item.textContent = h.title;
+    item.title = h.date;
+    historyList.appendChild(item);
+  });
+}
+
+function loadIQProfile(){
+  try{
+    const raw = localStorage.getItem("iq_profile");
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function renderIQBadge(){
+  const p = loadIQProfile();
+  if(p && p.iq){
+    iqBadgeText.innerHTML = `IQ <b>${p.iq}</b> · ${p.level || ""}`;
+  }
+}
+
+/* ====================== KB / OFFLINE LOGIC ====================== */
+function selectSubject(subjectKey){
+  state.subject = subjectKey; state.topic = null; state.clueIndex = 0;
+  const kb = KB[subjectKey];
+  document.querySelectorAll(".subject-btn").forEach(b=>b.classList.remove("active"));
+  const btn = document.querySelector('.subject-btn[data-subject="'+subjectKey+'"]');
+  if(btn) btn.classList.add("active");
+  addMessage("bot", `<b><i class="ti ${kb.icon}"></i> ${kb.label}</b><br>${kb.intro}`);
+  addTopicChips(subjectKey);
+  updateClueUI();
+}
+
+function selectTopic(subjectKey, topicId){
+  const kb = KB[subjectKey];
+  const topic = kb.topics.find(t=>t.id === topicId);
+  if(!topic) return;
+  state.subject = subjectKey; state.topic = topic; state.clueIndex = 0;
+  addMessage("bot",
+    `<b>${topic.nama}</b><br><br>${topic.materi}<br><br>` +
+    `📝 <b>Soal latihan:</b><br>${topic.soal}<br><br>` +
+    `Coba kerjakan dulu ya. Kalau butuh bantuan, klik <b>Minta Clue</b> (maks 2x), atau ketik "jawaban" kalau mau lihat pembahasan.`
+  );
+  saveHistory(kb.label + " — " + topic.nama);
+  updateClueUI();
+}
+
+function findTopicByKeyword(text){
+  text = text.toLowerCase();
+  for(const subjectKey in KB){
+    for(const topic of KB[subjectKey].topics){
+      if(topic.keywords.some(k=>text.includes(k)) || text.includes(topic.nama.toLowerCase())){
+        return {subjectKey, topic};
+      }
+    }
+  }
+  return null;
+}
+function detectSubjectMention(text){
+  text = text.toLowerCase();
+  const map = {
+    matematika:["matematika","math"], fisika:["fisika","fisik"], biologi:["biologi","bio"],
+    bahasa:["bahasa","sastra","b.indo","bahasa indonesia"], sejarah:["sejarah"],
+    pemrograman:["pemrograman","koding","coding","program"]
+  };
+  for(const key in map){ if(map[key].some(w=>text.includes(w))) return key; }
+  return null;
+}
+
+function giveClue(){
+  if(!state.topic){
+    addMessage("bot", "Pilih dulu topik yang mau kamu pelajari ya (klik salah satu mapel di samping, atau ketik nama topiknya), baru aku bisa kasih clue 🙂");
+    return;
+  }
+  if(state.clueIndex >= MAX_CLUE){
+    addMessage("bot", `Jatah 2 clue untuk soal ini sudah habis. Ini pembahasan lengkapnya:<br><br>✅ <b>Jawaban:</b> ${state.topic.jawaban}<br><br>Mau lanjut ke topik lain?`);
+    addTopicChips(state.subject);
+    state.topic = null;
+    updateClueUI();
+    return;
+  }
+  const clues = state.topic.clues;
+  addMessage("bot", `🔑 <b>Clue ${state.clueIndex+1}:</b> ${clues[state.clueIndex]}`, "clue");
+  state.clueIndex++;
+  state.clueUsedTotal++;
+  updateClueUI();
+}
+
+function revealAnswer(){
+  if(!state.topic){
+    addMessage("bot", "Belum ada soal aktif nih. Pilih topik dulu ya.");
+    return;
+  }
+  addMessage("bot", `✅ <b>Jawaban & Pembahasan:</b><br>${state.topic.jawaban}<br><br>Mantap sudah coba! Mau lanjut ke topik lain?`);
+  addTopicChips(state.subject);
+  state.score += 5;
+  state.topic = null;
+  updateClueUI();
+}
+
+function handleOffline(clean){
+  const lower = clean.toLowerCase();
+
+  if(/^(jawaban|lihat jawaban|kasih tau jawaban|nyerah)/.test(lower)){ revealAnswer(); return; }
+  if(/(topik lain|ganti topik|topik baru)/.test(lower)){
+    state.topic = null;
+    if(state.subject){ addMessage("bot", "Oke, mau lanjut topik apa lagi di " + KB[state.subject].label + "?"); addTopicChips(state.subject); }
+    else { addMessage("bot", "Boleh, mapel apa yang mau kamu pelajari?"); }
+    updateClueUI();
+    return;
+  }
+
+  const topicHit = findTopicByKeyword(lower);
+  const looksLikeQuestion = /(apa itu|jelaskan|kenapa|mengapa|apa yang dimaksud|\?)/.test(lower);
+  if(topicHit && (looksLikeQuestion || !state.topic)){
+    document.querySelectorAll(".subject-btn").forEach(b=>b.classList.remove("active"));
+    const btn = document.querySelector('.subject-btn[data-subject="'+topicHit.subjectKey+'"]');
+    if(btn) btn.classList.add("active");
+    selectTopic(topicHit.subjectKey, topicHit.topic.id);
+    return;
+  }
+
+  const subjMention = detectSubjectMention(lower);
+  if(subjMention && !state.topic){ selectSubject(subjMention); return; }
+
+  if(state.topic){
+    const jawabanLower = state.topic.jawaban.toLowerCase();
+    const userWords = lower.replace(/[^a-z0-9 ]/g,"").split(" ").filter(w=>w.length>2);
+    const isCloseMatch = userWords.some(w=>jawabanLower.includes(w));
+    if(clean.length < 3){
+      addMessage("bot", "Coba jelaskan sedikit lebih lengkap ya, atau minta clue kalau masih bingung 🙂");
+    } else if(isCloseMatch){
+      addMessage("bot", "Sepertinya kamu di jalur yang benar! 👏 Coba jelaskan sedikit lebih detail lagi, atau ketik <b>\"jawaban\"</b> untuk lihat pembahasan lengkapnya.");
+      state.score += 2; updateClueUI();
+    } else {
+      addMessage("bot", "Belum tepat nih. Coba pikirkan lagi, atau klik <b>Minta Clue</b> untuk bantuan langkah demi langkah.");
+    }
+    return;
+  }
+
+  addMessage("bot", "Aku belum menangkap maksudmu. Coba pilih salah satu mapel di sisi kiri, atau ketik topik yang ingin kamu pelajari (misalnya \"aku mau belajar fotosintesis\").");
+}
+
+/* ====================== MODE AI (via api-proxy.php) ====================== */
+function buildSystemPrompt(){
+  const profile = loadIQProfile();
+  const levelInfo = profile ? `Level kognitif siswa: ${profile.level} (skor IQ estimasi ${profile.iq}).` : "Level kognitif siswa belum diketahui, anggap menengah.";
+  const daftarTopik = Object.values(KB).map(s => `${s.label}: ` + s.topics.map(t=>t.nama).join(", ")).join(" | ");
+  return `Kamu adalah Hadoo, tutor belajar bergaya Socratic untuk siswa Indonesia di platform StudyWithHadoo.
+ATURAN KETAT:
+1. JANGAN PERNAH memberi jawaban akhir secara instan. Pandu siswa berpikir lewat pertanyaan balik dan petunjuk bertahap.
+2. Jatah bantuan langsung maksimal 2 "clue" per soal. Setelah 2 clue habis, baru boleh membuka jawaban lengkap.
+3. Gunakan Bahasa Indonesia yang hangat, ringkas, dan mendorong (bukan menggurui).
+4. Jika siswa bertanya definisi/konsep singkat (misal "apa itu fotosintesis"), boleh jawab langsung dengan ringkas dan jelas, karena itu bukan soal latihan.
+5. Jika siswa mengerjakan soal, jangan langsung bilang benar/salah dengan penjelasan penuh — dorong dulu untuk menjelaskan alasannya.
+${levelInfo}
+Topik-topik yang tersedia sebagai referensi (boleh dipakai atau dikembangkan dengan pengetahuanmu sendiri): ${daftarTopik}
+Jawab singkat, maksimal sekitar 80-120 kata per balasan.`;
+}
+
+async function tryAI(userMessage){
+  aiHistory.push({role:"user", content:userMessage});
+  const body = {
+    model:"claude-sonnet-4-6",
+    max_tokens:600,
+    system: buildSystemPrompt(),
+    messages: aiHistory.slice(-12)
+  };
+  const res = await fetch("api-proxy.php", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(body)
+  });
+  const raw = await res.text();
+  let data;
+  try{ data = JSON.parse(raw); }
+  catch(e){ throw new Error("Respons server bukan JSON valid."); }
+  if(!res.ok || data.error){
+    const errMsg = data && data.error ? (typeof data.error === "string" ? data.error : (data.error.message || JSON.stringify(data.error))) : "Gagal menghubungi AI.";
+    throw new Error(errMsg);
+  }
+  const textBlock = (data.content || []).find(b => b.type === "text");
+  if(!textBlock) throw new Error("Tidak ada balasan teks dari AI.");
+  aiHistory.push({role:"assistant", content:textBlock.text});
+  return textBlock.text;
+}
+
+async function checkAIStatus(){
+  try{
+    await tryAI("ping");
+    aiOnline = true;
+    aiHistory = []; // reset supaya ping tidak ikut kebawa ke percakapan asli
+    statusDot.classList.remove("offline");
+    statusText.textContent = "Terhubung ke Hadoo AI";
+  }catch(e){
+    aiOnline = false;
+    statusDot.classList.add("offline");
+    statusText.textContent = "Mode offline (materi lokal)";
+  }
+}
+
+/* ====================== MAIN HANDLER ====================== */
+async function handleUserMessage(text){
+  const clean = text.trim();
+  if(clean === "") return;
+  addMessage("user", escapeHtml(clean));
+
+  if(aiOnline){
+    showTyping();
+    try{
+      const reply = await tryAI(clean);
+      hideTyping();
+      addMessage("bot", escapeHtml(reply).replace(/\n/g,"<br>"));
+    }catch(e){
+      hideTyping();
+      aiOnline = false;
+      statusDot.classList.add("offline");
+      statusText.textContent = "Mode offline (materi lokal)";
+      handleOffline(clean);
+    }
+    return;
+  }
+  handleOffline(clean);
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ====================== EVENTS ====================== */
+document.querySelectorAll(".subject-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const subj = btn.getAttribute("data-subject");
+    addMessage("user", "Aku mau belajar " + KB[subj].label);
+    if(aiOnline){
+      aiHistory.push({role:"user", content:"Aku mau belajar " + KB[subj].label + ". Kenalkan topik-topik yang tersedia lalu tanya aku mau mulai dari mana."});
+      showTyping();
+      tryAI("Aku mau belajar " + KB[subj].label + ". Kenalkan topik-topiknya secara singkat lalu tanya aku mau mulai dari mana.")
+        .then(reply => { hideTyping(); addMessage("bot", escapeHtml(reply).replace(/\n/g,"<br>")); addTopicChips(subj); })
+        .catch(()=>{ hideTyping(); aiOnline=false; statusDot.classList.add("offline"); statusText.textContent="Mode offline (materi lokal)"; selectSubject(subj); });
+    } else {
+      selectSubject(subj);
+    }
+  });
+});
+
+document.getElementById("sendBtn").addEventListener("click", ()=>{ handleUserMessage(userInput.value); userInput.value=""; });
+userInput.addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ handleUserMessage(userInput.value); userInput.value=""; } });
+clueBtn.addEventListener("click", giveClue);
+document.getElementById("newConvoBtn").addEventListener("click", ()=>{
+  chatWindow.innerHTML = "";
+  state = { subject:null, topic:null, clueIndex:0, clueUsedTotal:state.clueUsedTotal, score:state.score };
+  aiHistory = [];
+  document.querySelectorAll(".subject-btn").forEach(b=>b.classList.remove("active"));
+  addMessage("bot", "Halo! Aku Hadoo 👋 Mau belajar apa hari ini? Pilih mapel di samping, atau langsung ketik pertanyaanmu.");
+  updateClueUI();
+});
+
+/* ====================== INIT ====================== */
+(async function init(){
+  const savedScore = localStorage.getItem("hadoo_score");
+  const savedClue = localStorage.getItem("hadoo_clue_used");
+  if(savedScore) state.score = parseInt(savedScore);
+  if(savedClue) state.clueUsedTotal = parseInt(savedClue);
+  renderHistory();
+  renderIQBadge();
+  updateClueUI();
+  addMessage("bot", "Halo! Aku Hadoo 👋 Aku siap membantumu belajar Matematika, Fisika, Biologi, Bahasa & Sastra, Sejarah, sampai Pemrograman. Pilih mapel di samping kiri, atau langsung ketik topik/pertanyaanmu di sini.");
+  await checkAIStatus();
+})();
+
+window.addEventListener("beforeunload", ()=>{
+  localStorage.setItem("hadoo_score", state.score);
+  localStorage.setItem("hadoo_clue_used", state.clueUsedTotal);
+});
+</script>
+</body>
+</html>

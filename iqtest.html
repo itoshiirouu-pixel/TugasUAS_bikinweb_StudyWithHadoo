@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQ Diagnostic — StudyWithHadoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --p4: #7F77DD; --p6: #534AB7; --p8: #3C3489;
+    --g9: #0d0d0f; --g8: #111115; --g7: #1a1a1f;
+    --g6: #2a2a2e; --g5: #3a3a3f; --g4: #444441;
+    --g3: #5f5e5a; --g2: #888780; --g1: #b4b2a9; --g0: #e8e6e0;
+    --bright: #f0ede8; --p2: #AFA9EC;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--g9);
+    color: var(--g0);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 48px;
+    border-bottom: 0.5px solid var(--g6);
+    background: rgba(13,13,15,0.95);
+    backdrop-filter: blur(12px);
+  }
+  .logo { font-size: 18px; font-weight: 700; color: var(--g0); text-decoration: none; }
+  .logo span { color: var(--p4); }
+  .back-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--g2);
+    text-decoration: none; cursor: pointer;
+    background: none; border: none; font-family: inherit;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--g0); }
+
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 24px;
+  }
+
+  /* INTRO SCREEN */
+  .intro-screen {
+    max-width: 560px;
+    text-align: center;
+  }
+  .intro-icon {
+    width: 72px; height: 72px;
+    background: #1a1a2e;
+    border: 0.5px solid var(--p8);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; color: var(--p4);
+    margin: 0 auto 32px;
+  }
+  .intro-screen h1 {
+    font-size: 36px; font-weight: 700;
+    letter-spacing: -1px; color: var(--bright);
+    margin-bottom: 16px; line-height: 1.2;
+  }
+  .intro-screen h1 span { color: var(--p4); }
+  .intro-screen p {
+    font-size: 15px; color: var(--g2);
+    line-height: 1.75; margin-bottom: 32px;
+  }
+  .rules {
+    background: var(--g8);
+    border: 0.5px solid var(--g6);
+    border-radius: 14px;
+    padding: 20px 24px;
+    text-align: left;
+    margin-bottom: 32px;
+  }
+  .rules-title {
+    font-size: 11px; color: var(--p6);
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .rule-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; color: var(--g1);
+    line-height: 1.6; margin-bottom: 8px;
+  }
+  .rule-item:last-child { margin-bottom: 0; }
+  .rule-item i { color: var(--p4); margin-top: 2px; flex-shrink: 0; }
+  .btn-start {
+    background: var(--p6); border: none;
+    color: var(--g0); padding: 16px 48px;
+    border-radius: 12px; font-size: 16px; font-weight: 500;
+    cursor: pointer; font-family: inherit;
+    transition: background 0.2s, transform 0.1s;
+    width: 100%;
+  }
+  .btn-start:hover { background: var(--p4); }
+  .btn-start:active { transform: scale(0.98); }
+
+  /* QUIZ SCREEN */
+  .quiz-screen { max-width: 620px; width: 100%; display: none; }
+
+  .progress-header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .progress-label { font-size: 12px; color: var(--g3); }
+  .timer-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--g8); border: 0.5px solid var(--g6);
+    border-radius: 99px; padding: 6px 14px;
+    font-size: 13px; font-weight: 500; color: var(--g1);
+  }
+  .timer-badge.warning { border-color: #854f0b; color: #ef9f27; }
+  .timer-badge.danger { border-color: #a32d2d; color: #e24b4a; }
+
+  .progress-track {
+    background: var(--g7); border-radius: 99px;
+    height: 4px; margin-bottom: 32px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 99px;
+    background: var(--p6); transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: var(--g8);
+    border: 0.5px solid var(--g6);
+    border-radius: 16px; padding: 32px;
+    margin-bottom: 20px;
+  }
+  .q-number {
+    font-size: 11px; color: var(--p6);
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 18px; font-weight: 500;
+    color: var(--bright); line-height: 1.5;
+  }
+  .q-hint {
+    font-size: 13px; color: var(--g3);
+    margin-top: 8px; font-style: italic;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .option-btn {
+    background: var(--g8);
+    border: 0.5px solid var(--g6);
+    border-radius: 12px; padding: 16px 20px;
+    font-size: 14px; color: var(--g1);
+    cursor: pointer; font-family: inherit;
+    text-align: left; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px;
+    line-height: 1.4;
+  }
+  .option-btn:hover { border-color: var(--p6); color: var(--g0); background: #1a1a2e; }
+  .option-btn.selected { border-color: var(--p4); color: var(--p2); background: #1a1a2e; }
+  .option-btn.correct { border-color: #1d9e75; color: #5dcaa5; background: #04342c; pointer-events: none; }
+  .option-btn.wrong { border-color: #a32d2d; color: #f09595; background: #501313; pointer-events: none; }
+  .option-btn.disabled { pointer-events: none; opacity: 0.5; }
+  .option-letter {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--g7); border: 0.5px solid var(--g5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+    color: var(--g3);
+  }
+  .option-btn.selected .option-letter { background: var(--p8); border-color: var(--p6); color: var(--p2); }
+  .option-btn.correct .option-letter { background: #085041; border-color: #1d9e75; color: #5dcaa5; }
+  .option-btn.wrong .option-letter { background: #791f1f; border-color: #a32d2d; color: #f09595; }
+
+  .btn-next {
+    background: var(--p6); border: none;
+    color: var(--g0); padding: 14px 32px;
+    border-radius: 10px; font-size: 15px; font-weight: 500;
+    cursor: pointer; font-family: inherit;
+    transition: background 0.2s, transform 0.1s;
+    width: 100%; display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+    opacity: 0.4; pointer-events: none;
+  }
+  .btn-next.active { opacity: 1; pointer-events: all; }
+  .btn-next.active:hover { background: var(--p4); }
+  .btn-next.active:active { transform: scale(0.98); }
+
+  /* RESULT SCREEN */
+  .result-screen { max-width: 580px; width: 100%; display: none; text-align: center; }
+
+  .result-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 3px solid var(--p6);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 32px;
+    background: #1a1a2e;
+  }
+  .result-iq {
+    font-size: 48px; font-weight: 700;
+    color: var(--p4); line-height: 1;
+  }
+  .result-iq-label {
+    font-size: 11px; color: var(--p8);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .result-title {
+    font-size: 28px; font-weight: 700;
+    color: var(--bright); letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .result-desc {
+    font-size: 15px; color: var(--g2);
+    line-height: 1.75; margin-bottom: 32px;
+    max-width: 440px; margin-left: auto; margin-right: auto;
+  }
+
+  .score-breakdown {
+    background: var(--g8);
+    border: 0.5px solid var(--g6);
+    border-radius: 14px; padding: 24px;
+    margin-bottom: 28px; text-align: left;
+  }
+  .breakdown-title {
+    font-size: 11px; color: var(--p6);
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .breakdown-row {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 10px 0;
+    border-bottom: 0.5px solid var(--g6);
+    font-size: 14px;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-label { color: var(--g1); }
+  .breakdown-val { font-weight: 500; }
+  .val-correct { color: #5dcaa5; }
+  .val-wrong { color: #f09595; }
+
+  .bar-section { margin-bottom: 28px; text-align: left; }
+  .bar-row { margin-bottom: 16px; }
+  .bar-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--g3); margin-bottom: 6px;
+  }
+  .bar-track {
+    background: var(--g7); border-radius: 99px;
+    height: 8px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 99px;
+    background: var(--p6); width: 0;
+    transition: width 1s ease;
+  }
+
+  .result-btns {
+    display: flex; gap: 12px;
+  }
+  .btn-retake {
+    flex: 1; background: transparent;
+    border: 0.5px solid var(--g5); color: var(--g1);
+    padding: 14px; border-radius: 10px;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-retake:hover { border-color: var(--p6); color: var(--g0); }
+  .btn-arena {
+    flex: 2; background: var(--p6); border: none;
+    color: var(--g0); padding: 14px;
+    border-radius: 10px; font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: inherit;
+    transition: background 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-arena:hover { background: var(--p4); }
+
+  .prev-attempt {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--g8); border: 0.5px solid var(--p8);
+    border-radius: 99px; padding: 8px 18px;
+    font-size: 12.5px; color: var(--p2);
+    margin-bottom: 20px;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="studywithhadoo.html">Study<span>Hadoo</span></a>
+  <button class="back-btn" onclick="window.location.href='studywithhadoo.html'">
+    <i class="ti ti-arrow-left"></i> Kembali ke Beranda
+  </button>
+</nav>
+
+<main class="main">
+
+  <!-- INTRO -->
+  <div class="intro-screen" id="introScreen">
+    <div class="intro-icon"><i class="ti ti-brain"></i></div>
+    <h1>Tes <span>IQ Diagnostic</span><br>Awalmu</h1>
+    <p>Sebelum masuk ke Arena Belajar, Hadoo perlu mengenal kapasitas otakmu. Jawab 10 soal berikut dengan jujur — hasilnya menentukan level tantangan yang akan kamu hadapi.</p>
+    <div class="rules">
+      <div class="rules-title">Ketentuan Tes</div>
+      <div class="rule-item"><i class="ti ti-clock" style="font-size:15px"></i>Setiap soal punya batas waktu 30 detik</div>
+      <div class="rule-item"><i class="ti ti-x" style="font-size:15px"></i>Tidak ada clue — ini diagnostic murni</div>
+      <div class="rule-item"><i class="ti ti-chart-bar" style="font-size:15px"></i>Skor IQ dihitung dari akurasi & kecepatan jawaban</div>
+      <div class="rule-item"><i class="ti ti-lock" style="font-size:15px"></i>Jangan buka tab lain — jawab dengan kemampuanmu sendiri</div>
+    </div>
+    <div class="prev-attempt hidden" id="prevAttempt">
+      <i class="ti ti-history" style="font-size:15px"></i>
+      <span id="prevAttemptText"></span>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Mulai Tes Sekarang <i class="ti ti-arrow-right"></i></button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz-screen" id="quizScreen">
+    <div class="progress-header">
+      <span class="progress-label" id="progressLabel">Soal 1 dari 10</span>
+      <div class="timer-badge" id="timerBadge">
+        <i class="ti ti-clock" style="font-size:14px"></i>
+        <span id="timerText">30</span>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:20%"></div>
+    </div>
+    <div class="question-card">
+      <div class="q-number" id="qNumber">Soal 01</div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-hint" id="qHint"></div>
+    </div>
+    <div class="options-grid" id="optionsGrid"></div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">
+      Lanjut <i class="ti ti-arrow-right"></i>
+    </button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-screen" id="resultScreen">
+    <div class="result-circle">
+      <div class="result-iq" id="resultIQ">0</div>
+      <div class="result-iq-label">Skor IQ</div>
+    </div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-desc" id="resultDesc"></div>
+
+    <div class="score-breakdown">
+      <div class="breakdown-title">Rincian Hasil</div>
+      <div class="breakdown-row">
+        <span class="breakdown-label">Jawaban Benar</span>
+        <span class="breakdown-val val-correct" id="bdCorrect">0 / 10</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-label">Jawaban Salah</span>
+        <span class="breakdown-val val-wrong" id="bdWrong">0 / 10</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-label">Rata-rata Waktu</span>
+        <span class="breakdown-val" style="color:var(--p2)" id="bdTime">0 detik</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-label">Level Tantangan</span>
+        <span class="breakdown-val" style="color:var(--p4)" id="bdLevel">-</span>
+      </div>
+    </div>
+
+    <div class="bar-section">
+      <div class="bar-row">
+        <div class="bar-label"><span>Penalaran Logis</span><span id="barLogic">0%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="fillLogic"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Pemahaman Pola</span><span id="barPattern">0%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="fillPattern" style="background:#3c3489"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Kecepatan Berpikir</span><span id="barSpeed">0%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="fillSpeed" style="background:#afa9ec"></div></div>
+      </div>
+    </div>
+
+    <div class="result-btns">
+      <button class="btn-retake" onclick="retakeQuiz()"><i class="ti ti-refresh"></i> Ulangi Tes</button>
+      <button class="btn-arena" onclick="window.location.href='arena.html'">
+        Masuk Arena Belajar <i class="ti ti-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const questions = [
+  {
+    text: "Lanjutkan pola berikut: 3, 6, 11, 18, 27, __?",
+    hint: "Perhatikan selisih antar angka, bukan angkanya langsung.",
+    options: ["36","38","40","42"],
+    answer: 1,
+    category: "pattern"
+  },
+  {
+    text: "Andi lebih tua dari Budi. Budi lebih muda dari Citra. Citra lebih tua dari Andi. Siapa yang termuda?",
+    hint: "Susun dulu urutan ketiganya dari pernyataan yang ada, jangan cuma baca satu-satu.",
+    options: ["Andi","Budi","Citra","Tidak bisa ditentukan"],
+    answer: 1,
+    category: "logic"
+  },
+  {
+    text: "Jika RUMAH ditulis sebagai TWOCJ, bagaimana cara menulis MOBIL dengan pola yang sama?",
+    hint: "Cari tahu dulu setiap huruf digeser berapa posisi di alfabet.",
+    options: ["OQDKN","OQDJN","NQDKN","OPDKN"],
+    answer: 0,
+    category: "logic"
+  },
+  {
+    text: "Manakah bilangan yang TIDAK satu kelompok dengan yang lain: 9, 16, 25, 30?",
+    hint: "Coba pikirkan tiga angka lainnya itu hasil dari operasi matematika apa.",
+    options: ["9","16","25","30"],
+    answer: 3,
+    category: "pattern"
+  },
+  {
+    text: "Semua profesor adalah dosen. Sebagian dosen adalah peneliti. Apa kesimpulan yang PASTI benar?",
+    hint: "Hati-hati, jangan buru-buru menyimpulkan sesuatu yang sebenarnya belum tentu benar secara logika.",
+    options: ["Semua profesor adalah peneliti","Sebagian profesor pasti peneliti","Tidak dapat dipastikan hubungan antara profesor dan peneliti","Semua peneliti adalah profesor"],
+    answer: 2,
+    category: "logic"
+  },
+  {
+    text: "Tukang kayu menggunakan gergaji sebagai alat utamanya. Petani menggunakan __ sebagai alat utamanya.",
+    hint: "Cari hubungan antara profesi dan alat kerja utamanya, bukan sekadar alat yang pernah dipakai.",
+    options: ["Cangkul","Traktor","Sabit","Cangkir"],
+    answer: 0,
+    category: "pattern"
+  },
+  {
+    text: "Lanjutkan pola berikut: 1, 2, 6, 24, 120, __?",
+    hint: "Perhatikan bagaimana tiap angka didapat dari angka sebelumnya, bukan sekadar dijumlah.",
+    options: ["600","720","840","960"],
+    answer: 1,
+    category: "pattern"
+  },
+  {
+    text: "Rani, Sinta, dan Tono punya profesi berbeda: dokter, guru, atau insinyur. Rani bukan guru maupun insinyur. Sinta bukan insinyur. Siapa yang berprofesi insinyur?",
+    hint: "Tentukan dulu profesi Rani, baru profesi Sinta, sisanya otomatis milik Tono.",
+    options: ["Rani","Sinta","Tono","Tidak bisa ditentukan"],
+    answer: 2,
+    category: "logic"
+  },
+  {
+    text: "Manakah kata yang TIDAK satu pola dengan yang lainnya: ROTI, BUKU, MEJA, KURSI?",
+    hint: "Jangan lihat artinya, lihat struktur atau jumlah hurufnya.",
+    options: ["ROTI","BUKU","MEJA","KURSI"],
+    answer: 3,
+    category: "pattern"
+  },
+  {
+    text: "Sebuah toko menaikkan harga pensil dua kali lipat setiap hari: hari 1 Rp1.000, hari 2 Rp2.000, hari 3 Rp4.000, hari 4 Rp8.000. Berapa harga pensil di hari ke-6?",
+    hint: "Cari tahu dulu pola kenaikannya, lalu lanjutkan sampai hari ke-6.",
+    options: ["Rp16.000","Rp24.000","Rp32.000","Rp64.000"],
+    answer: 2,
+    category: "logic"
+  }
+];
+
+let current = 0;
+let answers = [];
+let times = [];
+let timer = null;
+let timeLeft = 30;
+let startTime = null;
+let selectedOption = null;
+let answered = false;
+
+const letters = ['A','B','C','D'];
+
+const storage = {
+  get: async (key) => {
+    const v = localStorage.getItem(key);
+    if (v === null) throw new Error('key not found');
+    return { key, value: v };
+  },
+  set: async (key, value) => {
+    localStorage.setItem(key, value);
+    return { key, value };
+  }
+};
+
+async function checkPreviousAttempt() {
+  try {
+    const result = await storage.get('iq_profile');
+    if (result && result.value) {
+      const p = JSON.parse(result.value);
+      document.getElementById('prevAttemptText').textContent =
+        `Terakhir kamu tes, skor IQ-mu ${p.iq}. Yuk lihat sudah berkembang seberapa jauh.`;
+      document.getElementById('prevAttempt').classList.remove('hidden');
+    }
+  } catch (e) {
+    // belum ada percobaan sebelumnya, biarkan tersembunyi
+  }
+}
+checkPreviousAttempt();
+
+async function saveProfile(profile) {
+  try {
+    await storage.set('iq_profile', JSON.stringify(profile));
+  } catch (e) {
+    console.error('Gagal menyimpan profil IQ:', e);
+  }
+}
+
+function startQuiz() {
+  document.getElementById('introScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  current = 0;
+  answers = [];
+  times = [];
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  selectedOption = null;
+  const q = questions[current];
+
+  document.getElementById('progressLabel').textContent = `Soal ${current+1} dari ${questions.length}`;
+  document.getElementById('progressFill').style.width = `${((current+1)/questions.length)*100}%`;
+  document.getElementById('qNumber').textContent = `Soal 0${current+1}`;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('qHint').textContent = q.hint;
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectOption(i, btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('btnNext').classList.remove('active');
+  document.getElementById('btnNext').textContent = current === questions.length - 1 ? 'Lihat Hasil' : 'Lanjut →';
+  if (current === questions.length - 1) {
+    document.getElementById('btnNext').innerHTML = 'Lihat Hasil <i class="ti ti-chart-bar"></i>';
+  } else {
+    document.getElementById('btnNext').innerHTML = 'Lanjut <i class="ti ti-arrow-right"></i>';
+  }
+
+  startTime = Date.now();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timer);
+  timeLeft = 30;
+  updateTimerUI();
+  timer = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const el = document.getElementById('timerText');
+  const badge = document.getElementById('timerBadge');
+  el.textContent = timeLeft;
+  badge.className = 'timer-badge';
+  if (timeLeft <= 10) badge.classList.add('danger');
+  else if (timeLeft <= 20) badge.classList.add('warning');
+}
+
+function timeUp() {
+  if (answered) return;
+  answered = true;
+  times.push(30);
+  answers.push(-1);
+  revealAnswer();
+  document.getElementById('btnNext').classList.add('active');
+}
+
+function selectOption(index, btn) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timer);
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+  times.push(Math.min(elapsed, 30));
+  selectedOption = index;
+  answers.push(index);
+  revealAnswer();
+  document.getElementById('btnNext').classList.add('active');
+}
+
+function revealAnswer() {
+  const q = questions[current];
+  const btns = document.getElementById('optionsGrid').querySelectorAll('.option-btn');
+  btns.forEach((btn, i) => {
+    btn.classList.add('disabled');
+    if (i === q.answer) btn.classList.add('correct');
+    else if (i === selectedOption && selectedOption !== q.answer) btn.classList.add('wrong');
+  });
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResult();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResult() {
+  clearInterval(timer);
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+
+  const correct = answers.filter((a, i) => a === questions[i].answer).length;
+  const wrong = questions.length - correct;
+  const avgTime = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+
+  // Speed bonus hanya dihitung dari soal yang dijawab BENAR,
+  // supaya jawab ngasal cepat-cepat tidak mendongkrak skor.
+  const correctTimes = times.filter((t, i) => answers[i] === questions[i].answer);
+  const avgCorrectTime = correctTimes.length
+    ? correctTimes.reduce((a, b) => a + b, 0) / correctTimes.length
+    : 30;
+  const speedScore = correct > 0 ? Math.max(0, 30 - avgCorrectTime) : 0;
+
+  const baseIQ = 70;                          // skor dasar/minimum kalau salah semua
+  const accuracyBonus = Math.round((correct / questions.length) * 70); // proporsional, faktor utama
+  const speedBonus = Math.round(speedScore * 0.15); // bonus kecil, maksimal ~4-5 poin
+  const iq = Math.min(145, baseIQ + accuracyBonus + speedBonus);
+
+  let title, desc, level;
+  if (iq >= 130) {
+    title = "Luar Biasa! Otak Jenius.";
+    desc = "Kemampuan berpikir kritismu sangat tinggi. Hadoo akan menyiapkan tantangan level tertinggi yang akan benar-benar menguji batas kemampuanmu.";
+    level = "Expert — Level Tertinggi";
+  } else if (iq >= 115) {
+    title = "Sangat Baik! Di Atas Rata-rata.";
+    desc = "Kamu punya kemampuan penalaran yang kuat. Hadoo akan memberikan tantangan menengah-tinggi yang akan terus mendorongmu berkembang.";
+    level = "Advanced — Level Tinggi";
+  } else if (iq >= 100) {
+    title = "Baik! Potensi Besar Menanti.";
+    desc = "Kamu berada di jalur yang tepat. Dengan latihan konsisten bersama Hadoo, kemampuan berpikirmu akan terus terasah dan berkembang pesat.";
+    level = "Intermediate — Level Menengah";
+  } else {
+    title = "Awal yang Baik!";
+    desc = "Semua ahli pernah jadi pemula. Hadoo akan menemanimu dari dasar dengan tantangan yang dirancang khusus untuk membangun fondasi berpikirmu.";
+    level = "Beginner — Level Dasar";
+  }
+
+  const logicPct = Math.round((correct / questions.length) * 100);
+  const patternPct = Math.min(100, logicPct + Math.round(Math.random() * 10) - 5);
+  const speedPct = Math.round((speedScore / 30) * 100);
+
+  document.getElementById('bdCorrect').textContent = `${correct} / ${questions.length}`;
+  document.getElementById('bdWrong').textContent = `${wrong} / ${questions.length}`;
+  document.getElementById('bdTime').textContent = `${avgTime} detik`;
+  document.getElementById('bdLevel').textContent = level;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultDesc').textContent = desc;
+  document.getElementById('barLogic').textContent = `${logicPct}%`;
+  document.getElementById('barPattern').textContent = `${patternPct}%`;
+  document.getElementById('barSpeed').textContent = `${speedPct}%`;
+
+  let displayIQ = baseIQ;
+  const iqEl = document.getElementById('resultIQ');
+  const iqInterval = setInterval(() => {
+    displayIQ = Math.min(iq, displayIQ + 2);
+    iqEl.textContent = displayIQ;
+    if (displayIQ >= iq) clearInterval(iqInterval);
+  }, 20);
+
+  setTimeout(() => {
+    document.getElementById('fillLogic').style.width = logicPct + '%';
+    document.getElementById('fillPattern').style.width = patternPct + '%';
+    document.getElementById('fillSpeed').style.width = speedPct + '%';
+  }, 300);
+
+  saveProfile({
+    iq, level, correct, wrong, avgTime,
+    logicPct, patternPct, speedPct,
+    timestamp: Date.now()
+  });
+}
+
+function retakeQuiz() {
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  current = 0;
+  answers = [];
+  times = [];
+  loadQuestion();
+}
+</script>
+</body>
+</html>

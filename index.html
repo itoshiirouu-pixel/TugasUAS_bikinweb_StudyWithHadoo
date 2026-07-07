@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyWithHadoo — Berhenti Copas. Mulai Berpikir.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-50: #EEEDFE;
+    --purple-200: #AFA9EC;
+    --purple-400: #7F77DD;
+    --purple-600: #534AB7;
+    --purple-800: #3C3489;
+    --purple-900: #26215C;
+    --gray-900: #0d0d0f;
+    --gray-800: #111115;
+    --gray-700: #1a1a1f;
+    --gray-600: #2a2a2e;
+    --gray-500: #3a3a3f;
+    --gray-400: #444441;
+    --gray-300: #5f5e5a;
+    --gray-200: #888780;
+    --gray-100: #b4b2a9;
+    --gray-50: #e8e6e0;
+    --text-bright: #f0ede8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--gray-900);
+    color: var(--gray-50);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 48px;
+    border-bottom: 0.5px solid var(--gray-600);
+    position: sticky;
+    top: 0;
+    background: rgba(13,13,15,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo { font-size: 20px; font-weight: 700; color: var(--gray-50); letter-spacing: -0.5px; }
+  .logo span { color: var(--purple-400); }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { font-size: 14px; color: var(--gray-200); text-decoration: none; cursor: pointer; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--gray-50); }
+  .nav-cta {
+    background: var(--purple-600);
+    border: none;
+    color: var(--gray-50);
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: inherit;
+  }
+  .nav-cta:hover { background: var(--purple-400); }
+
+  /* HERO */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 100px 48px 80px;
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gray-700);
+    border: 0.5px solid var(--purple-800);
+    border-radius: 99px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--purple-200);
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--purple-400);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero h1 {
+    font-size: 58px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -2px;
+    max-width: 720px;
+    margin-bottom: 24px;
+    color: var(--text-bright);
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 em { font-style: normal; color: var(--purple-400); }
+
+  .hero p {
+    font-size: 17px;
+    color: var(--gray-200);
+    max-width: 520px;
+    line-height: 1.75;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--purple-600);
+    border: none;
+    color: var(--gray-50);
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { background: var(--purple-400); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-ghost {
+    background: transparent;
+    border: 0.5px solid var(--gray-500);
+    color: var(--gray-100);
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--purple-400); color: var(--gray-50); }
+
+  /* HERO CHAT PREVIEW */
+  .hero-visual {
+    width: 100%;
+    max-width: 680px;
+    margin-top: 60px;
+    background: var(--gray-800);
+    border: 0.5px solid var(--gray-600);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: left;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .chat-label {
+    font-size: 11px;
+    color: var(--gray-400);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .chat-bubble {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    max-width: 90%;
+  }
+  .chat-hadoo {
+    background: #1a1a2e;
+    border: 0.5px solid var(--purple-800);
+    color: var(--purple-200);
+  }
+  .chat-hadoo .sender { font-size: 11px; color: var(--purple-600); font-weight: 700; margin-bottom: 4px; }
+  .chat-user {
+    background: var(--gray-700);
+    border: 0.5px solid var(--gray-600);
+    color: var(--gray-100);
+    margin-left: auto;
+  }
+  .chat-user .sender { font-size: 11px; color: var(--gray-300); font-weight: 700; margin-bottom: 4px; }
+  .chat-thinking {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #130e0e;
+    border: 0.5px solid #3c1a1a;
+    border-radius: 10px;
+    max-width: 90%;
+    font-size: 13px;
+    color: #993c1d;
+  }
+  .thinking-dots { display: flex; gap: 4px; }
+  .thinking-dots span {
+    width: 6px; height: 6px;
+    background: #993c1d;
+    border-radius: 50%;
+    animation: blink 1.4s infinite;
+  }
+  .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+  /* FEATURES */
+  .section { padding: 80px 48px; max-width: 1000px; margin: 0 auto; }
+  .section-label {
+    font-size: 11px;
+    color: var(--purple-600);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: var(--text-bright);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .section-sub {
+    font-size: 16px;
+    color: var(--gray-200);
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 48px;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .feat-card {
+    background: var(--gray-800);
+    border: 0.5px solid var(--gray-600);
+    border-radius: 14px;
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .feat-card:hover { border-color: var(--purple-600); transform: translateY(-2px); }
+  .feat-icon {
+    width: 40px; height: 40px;
+    background: #1a1a2e;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    font-size: 20px;
+    color: var(--purple-400);
+  }
+  .feat-card h3 { font-size: 15px; font-weight: 500; color: var(--gray-50); margin-bottom: 8px; }
+  .feat-card p { font-size: 13px; color: var(--gray-300); line-height: 1.6; }
+
+  /* IQ SECTION */
+  .iq-section {
+    background: #0a0a0d;
+    border-top: 0.5px solid #1e1e22;
+    border-bottom: 0.5px solid #1e1e22;
+    padding: 80px 48px;
+  }
+  .iq-inner {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .iq-text { flex: 1; }
+  .iq-visual {
+    flex: 1;
+    background: var(--gray-800);
+    border: 0.5px solid var(--gray-600);
+    border-radius: 16px;
+    padding: 28px;
+  }
+  .iq-bar-row { margin-bottom: 20px; }
+  .iq-bar-label {
+    font-size: 12px;
+    color: var(--gray-300);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .iq-bar-track {
+    background: var(--gray-700);
+    border-radius: 99px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .iq-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--purple-600);
+    width: 0;
+    transition: width 1.2s ease;
+  }
+  .iq-score {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--purple-400);
+    text-align: center;
+    margin: 20px 0 4px;
+  }
+  .iq-score-label {
+    text-align: center;
+    font-size: 12px;
+    color: var(--gray-400);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* MASALAH SECTION */
+  .problem-section {
+    padding: 80px 48px;
+    max-width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+  }
+  .problem-text { flex: 1; }
+  .problem-stats {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .stat-card {
+    background: var(--gray-800);
+    border: 0.5px solid var(--gray-600);
+    border-radius: 14px;
+    padding: 20px 24px;
+  }
+  .stat-card .stat-num {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--purple-400);
+    letter-spacing: -1px;
+  }
+  .stat-card .stat-desc {
+    font-size: 13px;
+    color: var(--gray-300);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  /* CTA */
+  .cta-section {
+    padding: 100px 48px;
+    text-align: center;
+    background: linear-gradient(180deg, transparent 0%, #0a0a12 100%);
+  }
+  .cta-section h2 {
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    color: var(--text-bright);
+    margin-bottom: 16px;
+    line-height: 1.1;
+  }
+  .cta-section h2 span { color: var(--purple-400); }
+  .cta-section p { font-size: 16px; color: var(--gray-200); margin-bottom: 40px; }
+  .cta-note { font-size: 13px; color: var(--gray-400); margin-top: 16px; }
+
+  /* FOOTER */
+  footer {
+    padding: 32px 48px;
+    border-top: 0.5px solid #1e1e22;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-logo { font-size: 16px; font-weight: 700; color: var(--gray-400); }
+  .footer-logo span { color: var(--purple-600); }
+  .footer-copy { font-size: 12px; color: var(--gray-400); }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .hero { padding: 60px 20px 40px; }
+    .hero h1 { font-size: 36px; }
+    .section { padding: 60px 20px; }
+    .iq-inner { flex-direction: column; }
+    .problem-section { flex-direction: column; padding: 60px 20px; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Study<span>Hadoo</span></div>
+  <div class="nav-links">
+    <a href="#fitur">Fitur</a>
+    <a href="#iq">IQ Diagnostic</a>
+    <a href="#masalah">Mengapa Hadoo</a>
+    <a href="arena.html">Arena Belajar</a>
+  </div>
+  <button class="nav-cta" onclick="window.location.href='iqtest.html'">Mulai Sekarang →</button>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    Platform belajar anti-instan pertama
+  </div>
+  <h1>Berhenti Copas.<br>Mulai <em>Berpikir.</em></h1>
+  <p>StudyWithHadoo bukan AI biasa yang siap melayani setiap pertanyaanmu. StudyWithHadoo dirancang untuk membalik kebiasaan belajar instan,di sini, kamu yang harus berpikir, dan Hadoo yang akan memastikan otakmu tidak berhenti sampai kamu benar benar mengerti apa yang akan hadoo berikan.</p>
+  <div class="hero-btns">
+   <button class="btn-primary" onclick="window.location.href='iqtest.html'">Mulai Tes IQ-ku <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+  </div>
+
+  <div class="hero-visual">
+    <div class="chat-label">Sesi Belajar — Matematika Diskrit</div>
+    <div class="chat-bubble chat-hadoo">
+      <div class="sender">HADOO</div>
+      Oke, kita mulai. Buktikan kenapa graf dengan 5 simpul tidak bisa memiliki derajat rata-rata lebih dari 4. Jangan cari jawabannya dulu — pikirkan dulu apa yang kamu tahu tentang jumlah derajat.
+    </div>
+    <div class="chat-bubble chat-user">
+      <div class="sender">KAMU</div>
+      Hmm... kayaknya ada hubungannya sama jumlah edge ya?
+    </div>
+    <div class="chat-thinking">
+      <i class="ti ti-brain" style="font-size:16px" aria-hidden="true"></i>
+      Hadoo menunggu kamu berpikir lebih dalam...
+      <div class="thinking-dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</section>
+
+<div style="padding: 0 48px 0; max-width: 1000px; margin: 0 auto;">
+  <div style="height: 1px; background: var(--gray-600);"></div>
+</div>
+
+<div class="problem-section reveal" id="masalah">
+  <div class="problem-text">
+    <div class="section-label">Latar Belakang</div>
+    <div class="section-title">Pendidikan kita<br>sedang tidak baik-baik saja.</div>
+    <p style="font-size:15px; color: var(--gray-200); line-height: 1.8; margin-top: 16px;">
+      AI disalahgunakan. Siswa asal copy-paste jawaban bukan untuk memahami, tapi hanya agar tidak kena hukuman. Daya kritis melemah. Problem solving tumpul. Dalam psikologi, ini disebut <strong style="color: var(--purple-200);">Cognitive Miser</strong> — otak yang terbiasa mengambil jalan termudah.
+    </p>
+    <p style="font-size:15px; color: var(--gray-300); line-height: 1.8; margin-top: 12px;">
+      Hadoo hadir untuk membalik keadaan ini. Bukan dengan memberi jawaban, tapi dengan memaksa proses berpikir yang jujur.
+    </p>
+  </div>
+  <div class="problem-stats">
+    <div class="stat-card">
+      <div class="stat-num">7 dari 10</div>
+      <div class="stat-desc">pelajar menggunakan AI untuk mengerjakan tugas tanpa benar-benar memahami materi</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">2 Clue</div>
+      <div class="stat-desc">batas bantuan per soal di Hadoo — karena berpikir mandiri adalah inti dari belajar</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5 Soal</div>
+      <div class="stat-desc">IQ diagnostic awal untuk memetakan profil kognitifmu secara personal</div>
+    </div>
+  </div>
+</div>
+
+<section class="iq-section" id="iq">
+  <div class="iq-inner reveal">
+    <div class="iq-text">
+      <div class="section-label">IQ Diagnostic</div>
+      <div class="section-title" style="font-size:30px">Profil kognitifmu<br>adalah kuncinya.</div>
+      <p style="font-size:15px; color: var(--gray-300); line-height: 1.7; margin-top: 12px;">
+        Hadoo tidak memberi tantangan yang sama ke semua orang. Skor IQ awalmu menentukan level kesulitan yang selalu berada di titik optimal — cukup sulit untuk membuatmu berkembang, tidak terlalu mudah hingga membosankan.
+      </p>
+      <p style="font-size:14px; color: var(--gray-400); margin-top: 16px; line-height: 1.6;">
+        Skor bukan sekadar angka. Ia adalah "kunci" yang menentukan seberapa kompleks tantangan yang akan disodorkan Hadoo di sesi-sesi berikutnya.
+      </p>
+    </div>
+    <div class="iq-visual">
+      <div class="iq-bar-row">
+        <div class="iq-bar-label"><span>Pemahaman Konseptual</span><span>82%</span></div>
+        <div class="iq-bar-track"><div class="iq-bar-fill" data-width="82" style="background: var(--purple-400)"></div></div>
+      </div>
+      <div class="iq-bar-row">
+        <div class="iq-bar-label"><span>Penalaran Logis</span><span>74%</span></div>
+        <div class="iq-bar-track"><div class="iq-bar-fill" data-width="74" style="background: var(--purple-800)"></div></div>
+      </div>
+      <div class="iq-bar-row">
+        <div class="iq-bar-label"><span>Problem Solving</span><span>91%</span></div>
+        <div class="iq-bar-track"><div class="iq-bar-fill" data-width="91" style="background: var(--purple-200)"></div></div>
+      </div>
+      <div class="iq-score">127</div>
+      <div class="iq-score-label">Estimasi Skor IQ</div>
+    </div>
+  </div>
+</section>
+
+<section style="padding: 80px 48px;" id="fitur">
+  <div style="max-width: 1000px; margin: 0 auto;" class="reveal">
+    <div class="section-label">Fitur Unggulan</div>
+    <div class="section-title">Dirancang untuk<br>menantangmu.</div>
+    <p class="section-sub">Setiap fitur di Hadoo punya satu tujuan: membuatmu berpikir lebih keras dari yang kamu kira sanggup.</p>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon"><i class="ti ti-brain" aria-hidden="true"></i></div>
+        <h3>IQ Diagnostic</h3>
+        <p>5 soal pembuka untuk memetakan profil kognitifmu dan menentukan level tantangan optimal.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><i class="ti ti-sword" aria-hidden="true"></i></div>
+        <h3>Arena Tanpa Batas</h3>
+        <p>Materi dari SD hingga S3, tanpa sekat jenjang. Tantang dirimu melampaui batas yang kamu kira.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><i class="ti ti-key" aria-hidden="true"></i></div>
+        <h3>Jatah Clue</h3>
+        <p>Hanya 2 clue per soal. Dipaksa berpikir mandiri sebelum minta bantuan — karena itu intinya.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><i class="ti ti-lock-open" aria-hidden="true"></i></div>
+        <h3>Clue Rahasia</h3>
+        <p>Salah tapi sudah berusaha keras? Hadoo mengapresiasimu dengan petunjuk eksklusif yang lebih dalam.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><i class="ti ti-chart-line" aria-hidden="true"></i></div>
+        <h3>Dashboard Otak</h3>
+        <p>Visualisasi perkembangan IQ dan daya pikirmu dari waktu ke waktu. Lihat otakmu tumbuh.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section reveal">
+  <h2>Berani berhenti<br><span>cari jalan pintas?</span></h2>
+  <p>Bergabunglah dan buktikan bahwa otakmu jauh lebih kuat dari yang Hadoo kira.</p>
+  <button class="btn-primary" style="font-size:16px; padding: 16px 40px;" onclick="window.location.href='iqtest.html'">Mulai Gratis Sekarang →</button>
+  <p class="cta-note">Tidak ada kartu kredit. Tidak ada jalan pintas.</p>
+</section>
+
+<footer>
+  <div class="footer-logo">Study<span>Hadoo</span></div>
+  <div class="footer-copy">© 2025 StudyWithHadoo ·</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // IQ bar animation
+  const barObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.iq-bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+  const iqSection = document.querySelector('.iq-section');
+  if (iqSection) barObserver.observe(iqSection);
+</script>
+</body>
+</html>
